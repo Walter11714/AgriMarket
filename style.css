@@ -1509,3 +1509,220 @@ footer {
         transform: scale(0.98);
     }
 }
+.perfil-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(60, 60, 60, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.4rem;
+    overflow-y: auto;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.perfil-modal {
+    background: #fff;
+    border: .1rem solid var(--gris-borde);
+    border-radius: 1.2rem;
+    width: clamp(28rem, 44vw, 54rem);
+    padding: 2rem 2.6rem 1.8rem;
+    position: relative;
+    margin: auto;
+    box-shadow: 0 2rem 5rem rgba(0, 0, 0, .28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.perfil-logo {
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+    margin-bottom: .3rem;
+}
+
+.perfil-subtitulo {
+    font-size: .85rem;
+    color: var(--suave);
+    margin-bottom: .15rem;
+}
+
+.perfil-titulo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--texto);
+    margin-bottom: 1.3rem;
+}
+
+.perfil-modal-close {
+    position: absolute;
+    top: .9rem;
+    right: .9rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: #c62828;
+    border: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .2);
+    transition: background .15s ease;
+}
+
+.perfil-modal-close:hover {
+    background: #a91d1d;
+}
+
+.perfil-form {
+    width: 100%;
+}
+
+.perfil-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .9rem 1.2rem;
+}
+
+.perfil-campo {
+    display: flex;
+    flex-direction: column;
+}
+
+.perfil-campo-full {
+    grid-column: 1 / -1;
+}
+
+.perfil-campo label {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--texto);
+    margin-bottom: .35rem;
+}
+
+.perfil-campo label .req {
+    color: #e53935;
+}
+
+.perfil-campo input,
+.perfil-campo select {
+    width: 100%;
+    height: 2.9rem;
+    border: .12rem solid #dcdcdc;
+    border-radius: .4rem;
+    padding: 0 .85rem;
+    font-size: .95rem;
+    font-family: inherit;
+    color: #333;
+    background: #fff;
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+.perfil-campo input:focus,
+.perfil-campo select:focus {
+    border-color: var(--verde);
+}
+
+.perfil-estado {
+    min-height: 1.4rem;
+    margin-top: .7rem;
+    font-size: .88rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.perfil-estado.ok {
+    color: var(--verde);
+}
+
+.perfil-estado.error {
+    color: #c62828;
+}
+
+.perfil-acciones {
+    margin-top: .8rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: .8rem;
+}
+
+.perfil-btn-cancelar {
+    background: #f1f1f1;
+    color: #333;
+    border: .1rem solid #d4d4d4;
+    border-radius: .4rem;
+    padding: .65rem 1.3rem;
+    font-size: .95rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.perfil-btn-cancelar:hover {
+    background: #e4e4e4;
+}
+
+.perfil-btn-guardar {
+    background: var(--verde);
+    color: #fff;
+    border: 0;
+    border-radius: .4rem;
+    padding: .65rem 1.6rem;
+    font-size: .95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.perfil-btn-guardar:hover {
+    background: #256528;
+}
+
+.perfil-sin-sesion {
+    width: 100%;
+    padding: 1.2rem 0 .4rem;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+}
+
+.perfil-sin-sesion p {
+    font-size: .95rem;
+    color: #555;
+}
+
+.perfil-btn-login {
+    background: var(--verde);
+    color: #fff;
+    padding: .65rem 1.5rem;
+    border-radius: .4rem;
+    font-size: .95rem;
+    font-weight: 600;
+    transition: background .15s ease;
+}
+
+.perfil-btn-login:hover {
+    background: #256528;
+}
+
+@media (max-width: 768px) {
+    .perfil-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .perfil-modal {
+        padding: 1.6rem 1.3rem 1.4rem;
+    }
+}
