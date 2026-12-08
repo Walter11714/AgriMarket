@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 //codigo para le manejo de datos de productos
 document.addEventListener("DOMContentLoaded", () => {
+  const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
   const CART_KEY = "agrimarket_carrito";
 
@@ -54,7 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const badgeCarrito = document.querySelector(".carrito span");
   const precioTotalHeader = document.querySelector(".precio");
 
-  // Productos iniciales (luego puedes reemplazar esta fuente por fetch('/api/productos'))
   const PRODUCTOS_INICIALES = [
     { id: 1, nombre: "Mojarra Fresca x libra", precio: 12500, imagen: "assets/mojarra.png", descripcion: "Pescado entero, fresco del día, directo de piscicultores locales" },
     { id: 2, nombre: "Maiz (grano)", precio: 3500, imagen: "assets/maiz.jpg", descripcion: "Granos de maíz dulce, ideales para arepas o mazamorra" },
@@ -64,7 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: 6, nombre: "Cebolla larga x libra", precio: 4000, imagen: "assets/cebolla larga.webp", descripcion: "Cebolla larga fresca cosechada en la región" }
   ];
 
-  // Adaptador para mapear campos provenientes de MySQL / API sin cambiar el renderizado
   function normalizarProducto(raw) {
     return {
       id: raw.id ?? raw.id_producto,
@@ -79,24 +78,42 @@ document.addEventListener("DOMContentLoaded", () => {
     return Number(valor || 0).toLocaleString("es-CO");
   }
 
+  function obtenerSesion() {
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  }
+
+  function estaConectado() {
+    const sesion = obtenerSesion();
+    return Boolean(sesion && sesion.nombres);
+  }
+
   function obtenerCarrito() {
     return JSON.parse(localStorage.getItem(CART_KEY)) || [];
   }
 
   function guardarCarrito(carrito) {
     localStorage.setItem(CART_KEY, JSON.stringify(carrito));
+
+    const sesion = obtenerSesion();
+    if (sesion && sesion.email) {
+      const usuarios = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const idx = usuarios.findIndex((u) => u.email === sesion.email);
+      if (idx >= 0) {
+        usuarios[idx].carrito = carrito;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(usuarios));
+      }
+    }
   }
 
   function obtenerCantidadProducto(productoId) {
     const item = obtenerCarrito().find((p) => p.id === productoId);
-    return item ? item.cantidad : 0;
+    return item ? Number(item.cantidad) || 0 : 0;
   }
 
   function actualizarResumenHeader() {
     const carrito = obtenerCarrito();
-    // Cantidad de productos distintos en el carrito (si prefieres total de unidades, suma p.cantidad)
     const cantidadProductos = carrito.length;
-    const totalCOP = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+    const totalCOP = carrito.reduce((acc, item) => acc + Number(item.precio) * Number(item.cantidad), 0);
 
     if (badgeCarrito) {
       badgeCarrito.textContent = cantidadProductos;
@@ -108,9 +125,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function cambiarCantidadProducto(producto, delta) {
+    if (delta > 0 && !estaConectado()) {
+      alert("Inicia sesión para agregar productos al carrito.");
+      return;
+    }
+
     const carrito = obtenerCarrito();
     const indice = carrito.findIndex((item) => item.id === producto.id);
-    const cantidadActual = indice >= 0 ? carrito[indice].cantidad : 0;
+    const cantidadActual = indice >= 0 ? Number(carrito[indice].cantidad) || 0 : 0;
     const nuevaCantidad = Math.max(0, cantidadActual + delta);
 
     if (nuevaCantidad === 0) {
@@ -153,6 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderizarProductos(listaProductos) {
     if (!gridProductos) return;
 
+    const conectado = estaConectado();
     const productos = listaProductos.map(normalizarProducto);
     gridProductos.innerHTML = "";
 
@@ -169,40 +192,32 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="card-controles">
           <button type="button" class="btn-cant btn-cant-menos" aria-label="Restar cantidad" ${cantidadInicial <= 0 ? "disabled" : ""}>-</button>
           <span class="card-cant-valor">${cantidadInicial}</span>
-          <button type="button" class="btn-cant btn-cant-mas" aria-label="Sumar cantidad">+</button>
+          <button type="button" class="btn-cant btn-cant-mas" aria-label="Sumar cantidad" ${!conectado ? "disabled" : ""}>+</button>
         </div>
       `;
 
-      const btnMenos = card.querySelector(".btn-cant-menos");
-      const btnMas = card.querySelector(".btn-cant-mas");
-
-      btnMenos.addEventListener("click", () => cambiarCantidadProducto(producto, -1));
-      btnMas.addEventListener("click", () => cambiarCantidadProducto(producto, 1));
+      card.querySelector(".btn-cant-menos").addEventListener("click", () => cambiarCantidadProducto(producto, -1));
+      card.querySelector(".btn-cant-mas").addEventListener("click", () => cambiarCantidadProducto(producto, 1));
 
       gridProductos.appendChild(card);
     });
   }
 
-  // En el futuro, puedes llamar a cargarProductosDesdeAPI('/api/productos')
-  async function cargarProductosDesdeAPI(url) {
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("Error al consultar productos");
-      const data = await resp.json();
-      renderizarProductos(Array.isArray(data) ? data : data.productos || []);
-    } catch (error) {
-      console.error(error);
-      renderizarProductos(PRODUCTOS_INICIALES);
-    }
+  function cerrarSesion() {
+    guardarCarrito(obtenerCarrito());
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(CART_KEY);
+
+    renderizarEstadoSesion();
+    renderizarProductos(PRODUCTOS_INICIALES);
+    actualizarResumenHeader();
   }
 
   function renderizarEstadoSesion() {
-    const sesion = JSON.parse(localStorage.getItem(SESSION_KEY));
+    const sesion = obtenerSesion();
 
     if (sesion && sesion.nombres) {
-      if (btnLogin) {
-        btnLogin.style.display = "none";
-      }
+      if (btnLogin) btnLogin.style.display = "none";
 
       if (contenedorSesion) {
         contenedorSesion.style.display = "flex";
@@ -213,16 +228,10 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" class="btn-logout" id="btn-logout">Desconectarse</button>
         `;
 
-        const btnLogout = document.getElementById("btn-logout");
-        btnLogout.addEventListener("click", () => {
-          localStorage.removeItem(SESSION_KEY);
-          renderizarEstadoSesion();
-        });
+        document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
       }
     } else {
-      if (btnLogin) {
-        btnLogin.style.display = "";
-      }
+      if (btnLogin) btnLogin.style.display = "";
       if (contenedorSesion) {
         contenedorSesion.style.display = "none";
         contenedorSesion.innerHTML = "";

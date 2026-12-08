@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
+  const CART_KEY = "agrimarket_carrito";
 
   function validarLogin() {
     const email = inputEmail.value.trim().toLowerCase();
@@ -26,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Guarda la sesión activa para mostrar nombre o estado en index.html
+    // Guarda la sesión activa
     localStorage.setItem(
       SESSION_KEY,
       JSON.stringify({
@@ -39,13 +40,21 @@ document.addEventListener("DOMContentLoaded", () => {
       })
     );
 
+    // Restaura el carrito guardado en el perfil del usuario (o [] si es la primera vez)
+    const carritoPerfil = Array.isArray(usuarioEncontrado.carrito)
+      ? usuarioEncontrado.carrito
+      : [];
+    localStorage.setItem(CART_KEY, JSON.stringify(carritoPerfil));
+
     window.location.href = "index.html";
   }
 
-  btnIngresar.addEventListener("click", validarLogin);
+  if (btnIngresar) {
+    btnIngresar.addEventListener("click", validarLogin);
+  }
 
-  // Permite iniciar sesión presionando Enter en cualquiera de los dos inputs
   [inputEmail, inputPassword].forEach((input) => {
+    if (!input) return;
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();

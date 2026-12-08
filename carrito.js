@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 //codigo para el manejo de datos de productos
 document.addEventListener("DOMContentLoaded", () => {
+  const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
   const CART_KEY = "agrimarket_carrito";
 
@@ -54,12 +55,31 @@ document.addEventListener("DOMContentLoaded", () => {
     return Number(valor || 0).toLocaleString("es-CO");
   }
 
+  function obtenerSesion() {
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  }
+
+  function estaConectado() {
+    const sesion = obtenerSesion();
+    return Boolean(sesion && sesion.nombres);
+  }
+
   function obtenerCarrito() {
     return JSON.parse(localStorage.getItem(CART_KEY)) || [];
   }
 
   function guardarCarrito(carrito) {
     localStorage.setItem(CART_KEY, JSON.stringify(carrito));
+
+    const sesion = obtenerSesion();
+    if (sesion && sesion.email) {
+      const usuarios = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const idx = usuarios.findIndex((u) => u.email === sesion.email);
+      if (idx >= 0) {
+        usuarios[idx].carrito = carrito;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(usuarios));
+      }
+    }
   }
 
   function actualizarHeaderCarrito(carrito) {
@@ -76,6 +96,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function cambiarCantidad(idProducto, delta) {
+    if (delta > 0 && !estaConectado()) {
+      alert("Inicia sesión para sumar productos en el carrito.");
+      return;
+    }
+
     const carrito = obtenerCarrito();
     const indice = carrito.findIndex((item) => String(item.id) === String(idProducto));
     if (indice < 0) return;
@@ -102,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderizarCarrito() {
     const carrito = obtenerCarrito();
+    const conectado = estaConectado();
     actualizarHeaderCarrito(carrito);
 
     if (!listaCarrito) return;
@@ -138,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="item-acciones">
           <button type="button" class="btn-icono btn-borrar" title="Eliminar producto" aria-label="Eliminar producto">🗑</button>
-          <button type="button" class="btn-icono btn-sumar" title="Sumar unidad" aria-label="Sumar unidad">+</button>
+          <button type="button" class="btn-icono btn-sumar" title="Sumar unidad" aria-label="Sumar unidad" ${!conectado ? "disabled" : ""}>+</button>
           <button type="button" class="btn-icono btn-restar" title="Restar unidad" aria-label="Restar unidad">-</button>
         </div>
       `;
@@ -151,13 +177,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function cerrarSesion() {
+    guardarCarrito(obtenerCarrito());
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(CART_KEY);
+
+    renderizarEstadoSesion();
+    renderizarCarrito();
+  }
+
   function renderizarEstadoSesion() {
-    const sesion = JSON.parse(localStorage.getItem(SESSION_KEY));
+    const sesion = obtenerSesion();
 
     if (sesion && sesion.nombres) {
-      if (btnLogin) {
-        btnLogin.style.display = "none";
-      }
+      if (btnLogin) btnLogin.style.display = "none";
 
       if (contenedorSesion) {
         contenedorSesion.style.display = "flex";
@@ -168,16 +201,10 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" class="btn-logout" id="btn-logout">Desconectarse</button>
         `;
 
-        const btnLogout = document.getElementById("btn-logout");
-        btnLogout.addEventListener("click", () => {
-          localStorage.removeItem(SESSION_KEY);
-          renderizarEstadoSesion();
-        });
+        document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
       }
     } else {
-      if (btnLogin) {
-        btnLogin.style.display = "";
-      }
+      if (btnLogin) btnLogin.style.display = "";
       if (contenedorSesion) {
         contenedorSesion.style.display = "none";
         contenedorSesion.innerHTML = "";
