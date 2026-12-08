@@ -55,15 +55,61 @@ document.addEventListener("DOMContentLoaded", () => {
   const badgeCarrito = document.querySelector(".carrito span");
   const precioTotalHeader = document.querySelector(".precio");
 
+  const asideBusqueda = document.querySelector("aside.busqueda");
+  const inputBusquedaAside = asideBusqueda?.querySelector(".txt-busqueda");
+  const btnLimpiarAside = asideBusqueda?.querySelector(".x");
+  const btnVolverAside = asideBusqueda?.querySelector(".btn-volver-busqueda");
+  const contenedorResultadosAside = asideBusqueda?.querySelector(".busqueda-resultados");
+  const btnBuscarTop = document.querySelector(".main .search");
+
   const PRODUCTOS_INICIALES = [
-    { id: 1, nombre: "Mojarra Fresca x libra", precio: 12500, imagen: "assets/mojarra.png", descripcion: "Pescado entero, fresco del día, directo de piscicultores locales" },
-    { id: 2, nombre: "Maiz (grano)", precio: 3500, imagen: "assets/maiz.jpg", descripcion: "Granos de maíz dulce, ideales para arepas o mazamorra" },
-    { id: 3, nombre: "Marzorca", precio: 2000, imagen: "assets/maiz2.jpg", descripcion: "Mazorca fresca de cosecha reciente natural del campo" },
-    { id: 4, nombre: "Paq. verduras variadas", precio: 15000, imagen: "assets/surtidovegetales.webp", descripcion: "Variedad de vegetales frescos del campo a tu cocina" },
-    { id: 5, nombre: "Tomates x Libra", precio: 2800, imagen: "assets/tomates.jpg", descripcion: "Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas" },
-    { id: 6, nombre: "Cebolla larga x libra", precio: 4000, imagen: "assets/cebolla larga.webp", descripcion: "Cebolla larga fresca cosechada en la región" }
+    {
+      id: 1,
+      nombre: "Mojarra Fresca x libra",
+      precio: 12500,
+      imagen: "assets/mojarra.png",
+      descripcion: "Pescado fresco del día. Disponible entero o arreglado, por kilo."
+    },
+    {
+      id: 2,
+      nombre: "Maiz (grano)",
+      precio: 3500,
+      imagen: "assets/maiz.jpg",
+      descripcion: "Granos de maíz dulce, ideales para arepas o mazamorra."
+    },
+    {
+      id: 3,
+      nombre: "Marzorca",
+      precio: 2000,
+      imagen: "assets/maiz2.jpg",
+      descripcion: "Mazorca fresca de cosecha reciente natural del campo."
+    },
+    {
+      id: 4,
+      nombre: "Paq. verduras variadas",
+      precio: 15000,
+      imagen: "assets/surtidovegetales.webp",
+      descripcion: "Variedad de vegetales frescos del campo a tu cocina."
+    },
+    {
+      id: 5,
+      nombre: "Tomates x Libra",
+      precio: 2800,
+      imagen: "assets/tomates.jpg",
+      descripcion: "Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas."
+    },
+    {
+      id: 6,
+      nombre: "Cebolla larga x libra",
+      precio: 4000,
+      imagen: "assets/cebolla larga.webp",
+      descripcion: "Cebolla larga fresca cosechada en la región."
+    }
   ];
 
+  let catalogoActual = PRODUCTOS_INICIALES.map(normalizarProducto);
+
+  // Adaptador para recibir campos de MySQL / API sin modificar la vista
   function normalizarProducto(raw) {
     return {
       id: raw.id ?? raw.id_producto,
@@ -76,6 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatearCOP(valor) {
     return Number(valor || 0).toLocaleString("es-CO");
+  }
+
+  function normalizarTexto(texto) {
+    return String(texto || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
   }
 
   function obtenerSesion() {
@@ -106,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function obtenerCantidadProducto(productoId) {
-    const item = obtenerCarrito().find((p) => p.id === productoId);
+    const item = obtenerCarrito().find((p) => String(p.id) === String(productoId));
     return item ? Number(item.cantidad) || 0 : 0;
   }
 
@@ -131,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const carrito = obtenerCarrito();
-    const indice = carrito.findIndex((item) => item.id === producto.id);
+    const indice = carrito.findIndex((item) => String(item.id) === String(producto.id));
     const cantidadActual = indice >= 0 ? Number(carrito[indice].cantidad) || 0 : 0;
     const nuevaCantidad = Math.max(0, cantidadActual + delta);
 
@@ -163,6 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const spanCant = card.querySelector(".card-cant-valor");
     const btnRestar = card.querySelector(".btn-cant-menos");
+    const btnSumar = card.querySelector(".btn-cant-mas");
 
     if (spanCant) {
       spanCant.textContent = cantidad;
@@ -170,16 +225,80 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnRestar) {
       btnRestar.disabled = cantidad <= 0;
     }
+    if (btnSumar) {
+      btnSumar.disabled = !estaConectado();
+    }
   }
 
-  function renderizarProductos(listaProductos) {
+  function filtrarProductos(termino) {
+    const query = normalizarTexto(termino);
+    if (!query) return catalogoActual;
+
+    return catalogoActual.filter((producto) => {
+      const enNombre = normalizarTexto(producto.nombre).includes(query);
+      const enDescripcion = normalizarTexto(producto.descripcion).includes(query);
+      return enNombre || enDescripcion;
+    });
+  }
+
+  function renderizarResultadosAside(termino = "") {
+    if (!contenedorResultadosAside) return;
+
+    const coincidencias = filtrarProductos(termino);
+    contenedorResultadosAside.innerHTML = "";
+
+    if (coincidencias.length === 0) {
+      contenedorResultadosAside.innerHTML = `
+        <div class="item busqueda-vacia">
+          <div>
+            <b>Sin resultados</b>
+            <p>No se encontraron productos con "${termino}".</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    coincidencias.forEach((producto) => {
+      const inicial = (producto.nombre || "A").charAt(0).toUpperCase();
+      const item = document.createElement("div");
+      item.className = "item";
+      item.dataset.id = producto.id;
+      item.style.cursor = "pointer";
+
+      item.innerHTML = `
+        <div class="av">${inicial}</div>
+        <div>
+          <b>${producto.nombre}</b>
+          <p>${producto.descripcion || "Producto fresco de Agrimarket"} — <strong>$${formatearCOP(producto.precio)}</strong></p>
+        </div>
+      `;
+
+      item.addEventListener("click", () => {
+        const cardDestino = gridProductos?.querySelector(`.card[data-id="${producto.id}"]`);
+        if (cardDestino) {
+          cardDestino.scrollIntoView({ behavior: "smooth", block: "center" });
+          cardDestino.classList.add("card-destacada");
+          setTimeout(() => cardDestino.classList.remove("card-destacada"), 1400);
+        }
+      });
+
+      contenedorResultadosAside.appendChild(item);
+    });
+  }
+
+  function renderizarProductos(listaProductos, actualizarCatalogo = false) {
     if (!gridProductos) return;
 
+    const normalizados = listaProductos.map(normalizarProducto);
+    if (actualizarCatalogo) {
+      catalogoActual = normalizados;
+    }
+
     const conectado = estaConectado();
-    const productos = listaProductos.map(normalizarProducto);
     gridProductos.innerHTML = "";
 
-    productos.forEach((producto) => {
+    normalizados.forEach((producto) => {
       const cantidadInicial = obtenerCantidadProducto(producto.id);
       const card = document.createElement("article");
       card.className = "card";
@@ -203,13 +322,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Lista preparada para cuando conectes tu endpoint de MySQL / backend
+  async function cargarProductosDesdeAPI(url) {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Error al consultar productos");
+      const data = await resp.json();
+      const lista = Array.isArray(data) ? data : data.productos || [];
+      renderizarProductos(lista, true);
+      renderizarResultadosAside(inputBusquedaAside?.value || "");
+    } catch (error) {
+      console.error(error);
+      renderizarProductos(PRODUCTOS_INICIALES, true);
+      renderizarResultadosAside(inputBusquedaAside?.value || "");
+    }
+  }
+
   function cerrarSesion() {
     guardarCarrito(obtenerCarrito());
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(CART_KEY);
 
     renderizarEstadoSesion();
-    renderizarProductos(PRODUCTOS_INICIALES);
+    renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
     actualizarResumenHeader();
   }
 
@@ -239,7 +374,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  if (inputBusquedaAside) {
+    inputBusquedaAside.addEventListener("input", (e) => {
+      const texto = e.target.value;
+      renderizarResultadosAside(texto);
+      renderizarProductos(filtrarProductos(texto), false);
+    });
+  }
+
+  function limpiarBusqueda() {
+    if (inputBusquedaAside) {
+      inputBusquedaAside.value = "";
+      inputBusquedaAside.focus();
+    }
+    renderizarResultadosAside("");
+    renderizarProductos(catalogoActual, false);
+  }
+
+  btnLimpiarAside?.addEventListener("click", limpiarBusqueda);
+  btnVolverAside?.addEventListener("click", limpiarBusqueda);
+
+  btnBuscarTop?.addEventListener("click", () => {
+    inputBusquedaAside?.focus();
+  });
+
   renderizarEstadoSesion();
-  renderizarProductos(PRODUCTOS_INICIALES);
+  renderizarProductos(PRODUCTOS_INICIALES, true);
+  renderizarResultadosAside("");
   actualizarResumenHeader();
 });

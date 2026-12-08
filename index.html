@@ -29,11 +29,13 @@
 
   <div class="body">
 
-    <aside class="busqueda">
-      <div class="inp"><i>←</i><span class="txt">Fresc|</span><i class="x">✕</i></div>
-      <div class="item"><div class="av">A</div><div><b>Mojarra fresca</b><p>Pescado fresco del dia. Disponible entero o arreglado, por kilo.</p></div></div>
-      <div class="item"><div class="av">A</div><div><b>Fresco maiz de campo</b><p>Mazorca fresca de cosecha reciente natural del campo.</p></div></div>
-      <div class="item"><div class="av">A</div><div><b>Verduras frescas</b><p>Variedad de vegetales frescos del campo a tu cocina.</p></div></div>
+ <aside class="busqueda">
+      <div class="inp">
+        <i class="btn-volver-busqueda" title="Limpiar búsqueda">←</i>
+        <input type="text" class="txt-busqueda" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <i class="x" title="Borrar texto">✕</i>
+      </div>
+      <div class="busqueda-resultados"></div>
     </aside>
 
     <aside class="filtros">
