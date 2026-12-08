@@ -424,11 +424,55 @@ a {
 }
 
 .card {
+    display: flex;
+    flex-direction: column;
     border: .1rem solid var(--gris-borde);
     border-radius: .4rem;
     padding: .8rem .8rem 1.1rem;
 }
+.card-controles {
+    margin-top: auto;
+    padding-top: .9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+}
 
+.btn-cant {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: .1rem solid var(--verde);
+    background: var(--verde);
+    color: #fff;
+    border-radius: .35rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s ease, opacity .15s ease;
+}
+
+.btn-cant:hover:not(:disabled) {
+    background: #256528;
+}
+
+.btn-cant:disabled {
+    background: #e5e5e5;
+    border-color: #d4d4d4;
+    color: #9e9e9e;
+    cursor: not-allowed;
+    opacity: .8;
+}
+
+.card-cant-valor {
+    font-size: 1rem;
+    font-weight: 600;
+    min-width: 1.8rem;
+    text-align: center;
+}
 /* Contenedor gris de la imagen */
 .card .img {
     position: relative;
