@@ -2109,3 +2109,37 @@ pre,
 .carrito:active a {
   transform: scale(0.96) rotate(0deg);
 }
+/* Evita subrayado y mantiene el enlace ajustado al botón */
+a:has(#ir-tienda) {
+  text-decoration: none;
+  display: inline-block;
+}
+
+#ir-tienda {
+  background-color: #245721; /* Verde oscuro del botón */
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.55); /* Borde suave claro */
+  border-radius: 10px;
+  padding: 6px 18px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease,
+              transform 0.18s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+#ir-tienda:hover {
+  background-color: #2d6b29;
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+#ir-tienda:active {
+  transform: translateY(0) scale(0.98);
+  background-color: #1c4419;
+}
