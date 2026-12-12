@@ -2058,3 +2058,54 @@ pre,
   overflow-x: auto;
   white-space: pre;
 }
+.carrito {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.carrito a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 10px;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.carrito svg {
+  width: 28px;
+  height: 28px;
+  transition: stroke 0.2s ease;
+}
+
+.carrito span {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.2s ease;
+}
+
+/* Animación al pasar el mouse */
+.carrito:hover a {
+  transform: translateY(-2px) scale(1.08) rotate(-4deg);
+  background-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.carrito:hover svg {
+  stroke: #1b5e20; /* Verde acordes a Agrimarket; cámbialo al color de tu marca */
+}
+
+.carrito:hover span {
+  transform: scale(1.15);
+}
+
+/* Efecto al presionar (click) */
+.carrito:active a {
+  transform: scale(0.96) rotate(0deg);
+}
