@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,147 +8,170 @@
     <link rel="shortcut icon" href="assets/logo.png" type="image/x-icon">
     <title>Carrito - Agrimarket</title>
 </head>
+
 <body>
-<div class="page">
+    <div class="page">
 
-    <!-- HEADER -->
-    <header>
-        <div class="logo"><a href="index.html"><img src="assets/logo.png" alt="Logo AgriMarket" class="logo"></a></div>
-       <div>
-       <a href="index.html"><button id="ir-tienda">Volver a la tienda</button></a> 
-       </div>
-        <div class="hdr-right">
-            <div class="precio"><sup>$</sup>134.000<small> / cop</small></div>
-            <div class="carrito">
-                <span>3</span>
-                <svg viewBox="0 0 48 48" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h6l5 21h22l5-15H12"/><circle cx="17" cy="40" r="2.5" fill="#222"/><circle cx="33" cy="40" r="2.5" fill="#222"/></svg>
+        <!-- HEADER -->
+        <header>
+            <div class="logo"><a href="index.html"><img src="assets/logo.png" alt="Logo AgriMarket" class="logo"></a>
             </div>
-            <button class="btn-login"><a href="login.html">Iniciar Sesión</a></button>
-            <div class="sesion-usuario" id="sesion-usuario" style="display: none;"></div>
-            <div class="avatar">
-                <svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="3"><circle cx="26" cy="19" r="8"/><path d="M8 46c0-10 8-15 18-15s18 5 18 15"/></svg>
+            <div>
+                <a href="index.html"><button id="ir-tienda">Volver a la tienda</button></a>
             </div>
-        </div>
-    </header>
+            <div class="hdr-right">
+                <div class="precio"><sup>$</sup>134.000<small> / cop</small></div>
+                <div class="carrito">
+                    <span>3</span>
+                    <svg viewBox="0 0 48 48" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M3 10h6l5 21h22l5-15H12" />
+                        <circle cx="17" cy="40" r="2.5" fill="#222" />
+                        <circle cx="33" cy="40" r="2.5" fill="#222" />
+                    </svg>
+                </div>
+                <button class="btn-login"><a href="login.html">Iniciar Sesión</a></button>
+                <div class="sesion-usuario" id="sesion-usuario" style="display: none;"></div>
+                <div class="avatar">
+                    <svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="3">
+                        <circle cx="26" cy="19" r="8" />
+                        <path d="M8 46c0-10 8-15 18-15s18 5 18 15" />
+                    </svg>
+                </div>
+            </div>
+        </header>
 
-    <!-- CUERPO DEL CARRITO -->
-    <main class="carrito-main">
+        <!-- CUERPO DEL CARRITO -->
+        <main class="carrito-main">
 
-        <div class="titulo-carrito">
-            <svg class="icono-carrito-titulo" viewBox="0 0 48 48" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h6l5 21h22l5-15H12"/><circle cx="17" cy="40" r="2.5" fill="#2e7d32"/><circle cx="33" cy="40" r="2.5" fill="#2e7d32"/></svg>
-            <h1>Carrito</h1>
-        </div>
+            <div class="titulo-carrito">
+                <svg class="icono-carrito-titulo" viewBox="0 0 48 48" fill="none" stroke="#2e7d32" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10h6l5 21h22l5-15H12" />
+                    <circle cx="17" cy="40" r="2.5" fill="#2e7d32" />
+                    <circle cx="33" cy="40" r="2.5" fill="#2e7d32" />
+                </svg>
+                <h1>Carrito</h1>
+            </div>
 
-        <div class="carrito-grid">
+            <div class="carrito-grid">
 
-            <!-- PRODUCTOS -->
-            <section class="carrito-lista">
+                <!-- PRODUCTOS -->
+                <section class="carrito-lista">
 
-                <article class="carrito-item">
-                    <div class="item-img">
-                        <img src="assets/mojarra.png" alt="Mojarra">
-                    </div>
-                    <div class="item-info">
-                        <h3>Mojarra (pescado)</h3>
-                        <p>Pescado entero, fresco del día, directo de piscicultores locales</p>
-                        <span class="cantidad-label"><strong>Cant.</strong> 4</span>
-                        <div class="item-precio">$50.000 <small>cop</small></div>
-                    </div>
-                    <div class="item-acciones">
-                        <button class="btn-icono btn-borrar">🗑</button>
-                        <button class="btn-icono">+</button>
-                        <button class="btn-icono">-</button>
-                    </div>
-                </article>
+                    <article class="carrito-item">
+                        <div class="item-img">
+                            <img src="assets/mojarra.png" alt="Mojarra">
+                        </div>
+                        <div class="item-info">
+                            <h3>Mojarra (pescado)</h3>
+                            <p>Pescado entero, fresco del día, directo de piscicultores locales</p>
+                            <span class="cantidad-label"><strong>Cant.</strong> 4</span>
+                            <div class="item-precio">$50.000 <small>cop</small></div>
+                        </div>
+                        <div class="item-acciones">
+                            <button class="btn-icono btn-borrar">🗑</button>
+                            <button class="btn-icono">+</button>
+                            <button class="btn-icono">-</button>
+                        </div>
+                    </article>
 
-                <article class="carrito-item">
-                    <div class="item-img">
-                        <img src="assets/maiz.jpg" alt="Maíz">
-                    </div>
-                    <div class="item-info">
-                        <h3>Maíz (grano)</h3>
-                        <p>Granos de maíz dulce, ideales para arepas o mazamorra</p>
-                        <span class="cantidad-label"><strong>Cant.</strong> 20</span>
-                        <div class="item-precio">$70.000</div>
-                    </div>
-                    <div class="item-acciones">
-                        <button class="btn-icono btn-borrar">🗑</button>
-                        <button class="btn-icono">+</button>
-                        <button class="btn-icono">-</button>
-                    </div>
-                </article>
+                    <article class="carrito-item">
+                        <div class="item-img">
+                            <img src="assets/maiz.jpg" alt="Maíz">
+                        </div>
+                        <div class="item-info">
+                            <h3>Maíz (grano)</h3>
+                            <p>Granos de maíz dulce, ideales para arepas o mazamorra</p>
+                            <span class="cantidad-label"><strong>Cant.</strong> 20</span>
+                            <div class="item-precio">$70.000</div>
+                        </div>
+                        <div class="item-acciones">
+                            <button class="btn-icono btn-borrar">🗑</button>
+                            <button class="btn-icono">+</button>
+                            <button class="btn-icono">-</button>
+                        </div>
+                    </article>
 
-                <article class="carrito-item">
-                    <div class="item-img">
-                        <img src="assets/tomates.jpg" alt="Tomate">
-                    </div>
-                    <div class="item-info">
-                        <h3>Tomate</h3>
-                        <p>Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas</p>
-                        <span class="cantidad-label"><strong>Cant.</strong> 5</span>
-                        <div class="item-precio">$14.000</div>
-                    </div>
-                    <div class="item-acciones">
-                        <button class="btn-icono btn-borrar">🗑</button>
-                        <button class="btn-icono">+</button>
-                        <button class="btn-icono">-</button>
-                    </div>
-                </article>
+                    <article class="carrito-item">
+                        <div class="item-img">
+                            <img src="assets/tomates.jpg" alt="Tomate">
+                        </div>
+                        <div class="item-info">
+                            <h3>Tomate</h3>
+                            <p>Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas</p>
+                            <span class="cantidad-label"><strong>Cant.</strong> 5</span>
+                            <div class="item-precio">$14.000</div>
+                        </div>
+                        <div class="item-acciones">
+                            <button class="btn-icono btn-borrar">🗑</button>
+                            <button class="btn-icono">+</button>
+                            <button class="btn-icono">-</button>
+                        </div>
+                    </article>
 
-            </section>
+                </section>
 
-            <!-- FORMULARIO DE PAGO -->
-            <aside class="carrito-pago">
-                <form class="form-pago">
-                    
-                    <div class="opcion-entrega">
-                        <label>
-                            <input type="radio" name="entrega" checked>
-                            Recoger en tienda
-                        </label>
-                        <label>
-                            <input type="radio" name="entrega">
-                            Domicilio
-                        </label>
-                    </div>
+                <!-- FORMULARIO DE PAGO -->
+                <aside class="carrito-pago">
+                    <form class="form-pago" id="form-pago">
 
-                    <div class="pago-campo">
-                        <label>Nombre de la persona que paga</label>
-                        <input type="text" placeholder="Escribe el nombre de quien recibe el pedido">
-                    </div>
+                        <div class="opcion-entrega">
+                            <label>
+                                <input type="radio" name="entrega" value="tienda" checked>
+                                <span class="icono-entrega" aria-hidden="true">🏪</span>
+                                <span>Recoger en tienda</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="entrega" value="domicilio">
+                                <span class="icono-entrega" aria-hidden="true">🚚</span>
+                                <span>Domicilio</span>
+                            </label>
+                        </div>
+                        <div class="pago-campo">
+                            <label for="pago-nombre">Nombre de la persona que paga</label>
+                            <input id="pago-nombre" type="text"
+                                placeholder="Escribe el nombre de quien recibe el pedido" required>
+                        </div>
 
-                    <div class="pago-campo">
-                        <label>Celular</label>
-                        <input type="text" placeholder="Escribe tu celular">
-                    </div>
+                        <div class="pago-campo">
+                            <label for="pago-celular">Celular</label>
+                            <input id="pago-celular" type="tel" placeholder="Escribe tu celular" required>
+                        </div>
 
-                    <div class="pago-campo">
-                        <label>Correo electrónico</label>
-                        <input type="text" placeholder="Escribe tu correo">
-                    </div>
+                        <div class="pago-campo">
+                            <label for="pago-correo">Correo electrónico</label>
+                            <input id="pago-correo" type="email" placeholder="Escribe tu correo" required>
+                        </div>
 
-                    <div class="pago-campo">
-                        <label>Fecha de entrega</label>
-                        <input type="text" placeholder="Seleccione">
-                    </div>
+                        <div class="pago-campo">
+                            <label for="pago-fecha" id="label-fecha-entrega">Fecha de recogida</label>
+                            <input id="pago-fecha" type="date" placeholder="Seleccione">
+                        </div>
 
-                    <div class="pago-campo">
-                        <label>Método de pago</label>
-                        <input type="text" placeholder="Seleccione">
-                    </div>
+                        <div class="pago-campo">
+                            <label for="pago-metodo">Método de pago</label>
+                            <select id="pago-metodo" required>
+                                <option value="" disabled selected>Seleccione</option>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="transferencia">Transferencia / Nequi / Daviplata</option>
+                                <option value="tarjeta">Tarjeta débito o crédito</option>
+                            </select>
+                        </div>
 
-                    <button type="submit" class="btn-pagar">
-                        Pagar
-                    </button>
+                        <button type="submit" class="btn-pagar">
+                            Pagar
+                        </button>
 
-                </form>
-            </aside>
+                    </form>
+                </aside>
 
-        </div>
-    </main>
+            </div>
+        </main>
 
-    <footer></footer>
-    <script src="carrito.js"></script>
-</div>
+        <footer></footer>
+        <script src="carrito.js"></script>
+    </div>
 </body>
+
 </html>
