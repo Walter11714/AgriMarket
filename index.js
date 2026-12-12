@@ -1,4 +1,4 @@
-//codigo para el manejo de datos de usuario
+// codigo para el manejo de datos de usuario
 document.addEventListener("DOMContentLoaded", () => {
   const SESSION_KEY = "agrimarket_sesion_activa";
   const btnLogin = document.querySelector(".btn-login");
@@ -8,12 +8,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const sesion = JSON.parse(localStorage.getItem(SESSION_KEY));
 
     if (sesion && sesion.nombres) {
-      // Oculta el botón de iniciar sesión
       if (btnLogin) {
         btnLogin.style.display = "none";
       }
 
-      // Muestra nombre del usuario y botón para desconectarse
       if (contenedorSesion) {
         contenedorSesion.style.display = "flex";
         contenedorSesion.style.alignItems = "center";
@@ -30,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     } else {
-      // Sin sesión: muestra "Iniciar Sesión" y oculta el bloque de usuario
       if (btnLogin) {
         btnLogin.style.display = "";
       }
@@ -43,11 +40,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderizarEstadoSesion();
 });
-//codigo para le manejo de datos de productos
+
+// codigo para el manejo de datos de productos, paginacion (6 por pagina) y pestañas
 document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
   const CART_KEY = "agrimarket_carrito";
+  const PRODUCTS_KEY = "agrimarket_productos";
+  const ITEMS_POR_PAGINA = 6;
 
   const btnLogin = document.querySelector(".btn-login");
   const contenedorSesion = document.getElementById("sesion-usuario");
@@ -62,16 +62,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const contenedorResultadosAside = asideBusqueda?.querySelector(".busqueda-resultados");
   const btnBuscarTop = document.querySelector(".main .search");
 
-  // Elementos para los filtros superiores y laterales
   const botonesOrden = document.querySelectorAll(".orden span");
   const sliderPrecio = document.getElementById("slider-precio");
   const precioRangoTexto = document.getElementById("precio-rango-texto");
 
-  // Estado global para el ordenamiento y precio
-  let ordenActual = "nuevo"; 
-  let precioMaximo = 500000;
+  let ordenActual = "nuevo";
+  let precioMaximo = sliderPrecio ? Number(sliderPrecio.value) || 500000 : 500000;
+  let paginaActual = 1;
+  let listaFiltradaActual = [];
 
-  // Productos con sistema de etiquetas (tags) para los filtros
   const PRODUCTOS_INICIALES = [
     {
       id: 1,
@@ -123,18 +122,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
-  let catalogoActual = PRODUCTOS_INICIALES.map(normalizarProducto);
+  function normalizarProducto(raw = {}) {
+    const tagsNormalizados = Array.isArray(raw.tags)
+      ? raw.tags.map((t) => String(t).trim()).filter(Boolean)
+      : typeof raw.tags === "string"
+        ? raw.tags.split(",").map((t) => t.trim()).filter(Boolean)
+        : [];
 
-  function normalizarProducto(raw) {
+    const imagenLimpia = String(raw.imagen ?? raw.imagen_url ?? "").replace(/\\/g, "/").trim();
+
     return {
-      id: raw.id ?? raw.id_producto,
-      nombre: raw.nombre ?? raw.titulo ?? "Producto",
+      id: raw.id ?? raw.id_producto ?? Date.now(),
+      nombre: String(raw.nombre ?? raw.titulo ?? "Producto").trim(),
       precio: Number(raw.precio ?? raw.precio_cop ?? 0),
-      imagen: (raw.imagen ?? raw.imagen_url ?? "assets/logo.png").replace(/\\/g, "/"),
-      descripcion: raw.descripcion ?? "",
-      tags: raw.tags ?? []
+      imagen: imagenLimpia || "assets/logo.png",
+      descripcion: String(raw.descripcion ?? "").trim(),
+      tags: tagsNormalizados
     };
   }
+
+  function obtenerProductosGuardados() {
+    try {
+      const raw = localStorage.getItem(PRODUCTS_KEY);
+      if (raw === null) {
+        const inicialesNormalizados = PRODUCTOS_INICIALES.map(normalizarProducto);
+        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(inicialesNormalizados));
+        return inicialesNormalizados;
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(normalizarProducto) : [];
+    } catch {
+      return PRODUCTOS_INICIALES.map(normalizarProducto);
+    }
+  }
+
+  let catalogoActual = obtenerProductosGuardados();
 
   function formatearCOP(valor) {
     return Number(valor || 0).toLocaleString("es-CO");
@@ -149,7 +171,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function obtenerSesion() {
-    return JSON.parse(localStorage.getItem(SESSION_KEY));
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY));
+    } catch {
+      return null;
+    }
   }
 
   function estaConectado() {
@@ -158,7 +184,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function obtenerCarrito() {
-    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    try {
+      return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    } catch {
+      return [];
+    }
   }
 
   function guardarCarrito(carrito) {
@@ -246,11 +276,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO ---
-  
   function obtenerFiltrosActivos() {
-    const checkboxes = document.querySelectorAll('.filtro-check:checked');
-    return Array.from(checkboxes).map(chk => chk.value);
+    const checkboxes = document.querySelectorAll(".filtro-check:checked");
+    return Array.from(checkboxes).map((chk) => chk.value);
   }
 
   function filtrarProductos(termino) {
@@ -258,44 +286,126 @@ document.addEventListener("DOMContentLoaded", () => {
     const filtrosActivos = obtenerFiltrosActivos();
 
     return catalogoActual.filter((producto) => {
-      // 1. Filtro por texto
-      const coincideTexto = !query || 
-        normalizarTexto(producto.nombre).includes(query) || 
+      const coincideTexto =
+        !query ||
+        normalizarTexto(producto.nombre).includes(query) ||
         normalizarTexto(producto.descripcion).includes(query);
 
-      // 2. Filtro por categorías (tags)
-      const coincideTags = filtrosActivos.length === 0 || 
-        filtrosActivos.some(filtro => producto.tags.includes(filtro));
+      const coincideTags =
+        filtrosActivos.length === 0 ||
+        filtrosActivos.some((filtro) => producto.tags.includes(filtro));
 
-      // 3. Filtro por precio (Slider)
       const coincidePrecio = producto.precio <= precioMaximo;
 
       return coincideTexto && coincideTags && coincidePrecio;
     });
   }
 
-  // Función para ordenar la lista resultante
   function aplicarOrdenamiento(lista) {
     const listaCopia = [...lista];
-    
+
     if (ordenActual === "mayor") {
       return listaCopia.sort((a, b) => b.precio - a.precio);
     } else if (ordenActual === "menor") {
       return listaCopia.sort((a, b) => a.precio - b.precio);
     } else if (ordenActual === "calificacion") {
-        // Como no tenemos calificación en los datos, ordenamos por ID descendente
-        return listaCopia.sort((a, b) => b.id - a.id);
+      return listaCopia.sort((a, b) => Number(b.id) - Number(a.id));
     }
-    
-    // "nuevo" (por defecto, orden de inserción o ID descendente)
-    return listaCopia; 
+
+    return listaCopia;
+  }
+
+  function obtenerContenedorPaginacion() {
+    let nav = document.querySelector(".paginacion, .pagination");
+    if (!nav && gridProductos && gridProductos.parentElement) {
+      nav = document.createElement("nav");
+      nav.className = "paginacion";
+      nav.setAttribute("aria-label", "Paginación de productos");
+      gridProductos.insertAdjacentElement("afterend", nav);
+    }
+    return nav;
+  }
+
+  function renderizarPaginacion(totalItems) {
+    const nav = obtenerContenedorPaginacion();
+    if (!nav) return;
+
+    const totalPaginas = Math.max(1, Math.ceil(totalItems / ITEMS_POR_PAGINA));
+    if (paginaActual > totalPaginas) {
+      paginaActual = totalPaginas;
+    }
+
+    nav.innerHTML = "";
+
+    const btnPrev = document.createElement("button");
+    btnPrev.type = "button";
+    btnPrev.textContent = "← Previous";
+    btnPrev.disabled = paginaActual <= 1;
+    btnPrev.addEventListener("click", () => {
+      if (paginaActual > 1) {
+        paginaActual--;
+        renderizarProductos(listaFiltradaActual, false);
+      }
+    });
+    nav.appendChild(btnPrev);
+
+    const paginasVisibles = new Set([
+      1,
+      totalPaginas,
+      paginaActual - 1,
+      paginaActual,
+      paginaActual + 1
+    ]);
+
+    const ordenadas = Array.from(paginasVisibles)
+      .filter((p) => p >= 1 && p <= totalPaginas)
+      .sort((a, b) => a - b);
+
+    let previa = 0;
+    ordenadas.forEach((num) => {
+      if (num - previa > 1) {
+        const puntos = document.createElement("span");
+        puntos.className = "puntos";
+        puntos.textContent = "...";
+        nav.appendChild(puntos);
+      }
+
+      const btnNum = document.createElement("button");
+      btnNum.type = "button";
+      btnNum.textContent = String(num);
+      if (num === paginaActual) {
+        btnNum.classList.add("activa", "on");
+        btnNum.setAttribute("aria-current", "page");
+      }
+
+      btnNum.addEventListener("click", () => {
+        paginaActual = num;
+        renderizarProductos(listaFiltradaActual, false);
+        gridProductos?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      nav.appendChild(btnNum);
+      previa = num;
+    });
+
+    const btnNext = document.createElement("button");
+    btnNext.type = "button";
+    btnNext.textContent = "Next →";
+    btnNext.disabled = paginaActual >= totalPaginas;
+    btnNext.addEventListener("click", () => {
+      if (paginaActual < totalPaginas) {
+        paginaActual++;
+        renderizarProductos(listaFiltradaActual, false);
+      }
+    });
+    nav.appendChild(btnNext);
   }
 
   function renderizarResultadosAside(termino = "") {
     if (!contenedorResultadosAside) return;
 
     let coincidencias = filtrarProductos(termino);
-    coincidencias = aplicarOrdenamiento(coincidencias); // Aplicamos el orden también aquí
+    coincidencias = aplicarOrdenamiento(coincidencias);
 
     contenedorResultadosAside.innerHTML = "";
 
@@ -327,12 +437,20 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       item.addEventListener("click", () => {
-        const cardDestino = gridProductos?.querySelector(`.card[data-id="${producto.id}"]`);
-        if (cardDestino) {
-          cardDestino.scrollIntoView({ behavior: "smooth", block: "center" });
-          cardDestino.classList.add("card-destacada");
-          setTimeout(() => cardDestino.classList.remove("card-destacada"), 1400);
+        const indiceEnLista = listaFiltradaActual.findIndex((p) => String(p.id) === String(producto.id));
+        if (indiceEnLista >= 0) {
+          paginaActual = Math.floor(indiceEnLista / ITEMS_POR_PAGINA) + 1;
+          renderizarProductos(listaFiltradaActual, false);
         }
+
+        setTimeout(() => {
+          const cardDestino = gridProductos?.querySelector(`.card[data-id="${producto.id}"]`);
+          if (cardDestino) {
+            cardDestino.scrollIntoView({ behavior: "smooth", block: "center" });
+            cardDestino.classList.add("card-destacada");
+            setTimeout(() => cardDestino.classList.remove("card-destacada"), 1400);
+          }
+        }, 50);
       });
 
       contenedorResultadosAside.appendChild(item);
@@ -343,30 +461,41 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!gridProductos) return;
 
     let normalizados = listaProductos.map(normalizarProducto);
-    
+
     if (actualizarCatalogo) {
       catalogoActual = normalizados;
     }
 
-    // Aplicamos el ordenamiento antes de dibujar
     normalizados = aplicarOrdenamiento(normalizados);
+    listaFiltradaActual = normalizados;
+
+    const totalItems = normalizados.length;
+    const totalPaginas = Math.max(1, Math.ceil(totalItems / ITEMS_POR_PAGINA));
+    if (paginaActual > totalPaginas) {
+      paginaActual = totalPaginas;
+    }
+
+    const inicio = (paginaActual - 1) * ITEMS_POR_PAGINA;
+    const paginaItems = normalizados.slice(inicio, inicio + ITEMS_POR_PAGINA);
+
+    renderizarPaginacion(totalItems);
 
     const conectado = estaConectado();
     gridProductos.innerHTML = "";
 
-    if (normalizados.length === 0) {
-        gridProductos.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No hay productos que coincidan con los filtros.</p>`;
-        return;
+    if (paginaItems.length === 0) {
+      gridProductos.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No hay productos que coincidan con los filtros.</p>`;
+      return;
     }
 
-    normalizados.forEach((producto) => {
+    paginaItems.forEach((producto) => {
       const cantidadInicial = obtenerCantidadProducto(producto.id);
       const card = document.createElement("article");
       card.className = "card";
       card.dataset.id = producto.id;
 
       card.innerHTML = `
-        <div class="img"><img src="${producto.imagen}" alt="${producto.nombre}"></div>
+        <div class="img"><img src="${producto.imagen}" alt="${producto.nombre}" onerror="this.onerror=null;this.src='assets/logo.png';"></div>
         <p>${producto.nombre}</p>
         <b>$${formatearCOP(producto.precio)}</b>
         <div class="card-controles">
@@ -383,19 +512,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  async function cargarProductosDesdeAPI(url) {
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("Error al consultar productos");
-      const data = await resp.json();
-      const lista = Array.isArray(data) ? data : data.productos || [];
-      renderizarProductos(lista, true);
-      renderizarResultadosAside(inputBusquedaAside?.value || "");
-    } catch (error) {
-      console.error(error);
-      renderizarProductos(PRODUCTOS_INICIALES, true);
-      renderizarResultadosAside(inputBusquedaAside?.value || "");
+  function sincronizarCatalogoDesdeAdmin() {
+    const anteriores = catalogoActual.length;
+    catalogoActual = obtenerProductosGuardados();
+
+    // Si se añadieron productos nuevos y estabas en la última página, ajusta para ver los añadidos
+    const nuevoTotalPaginas = Math.max(1, Math.ceil(catalogoActual.length / ITEMS_POR_PAGINA));
+    if (catalogoActual.length > anteriores) {
+      paginaActual = nuevoTotalPaginas;
     }
+
+    renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+    renderizarResultadosAside(inputBusquedaAside?.value || "");
   }
 
   function cerrarSesion() {
@@ -434,73 +562,96 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- EVENT LISTENERS ---
-  
-  // Buscador
+  // Botón inferior para abrir en nueva pestaña (y desconectar si va a admin)
+  document.querySelectorAll("[data-nueva-pestana], #btn-ir-nueva-pestana").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const destino = btn.dataset.nuevaPestana || btn.getAttribute("href") || "admin.html";
+      if (!destino) return;
+      e.preventDefault();
+
+      if (destino.toLowerCase().includes("admin")) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(CART_KEY);
+        renderizarEstadoSesion();
+      }
+
+      window.open(destino, "_blank", "noopener,noreferrer");
+    });
+  });
+
+  // Enlaces directos a admin: desconecta automáticamente
+  document.querySelectorAll('[data-ir-admin], a[href*="admin"]').forEach((enlace) => {
+    if (enlace.hasAttribute("data-nueva-pestana")) return;
+    enlace.addEventListener("click", (e) => {
+      const href = enlace.getAttribute("href");
+      if (href) {
+        e.preventDefault();
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(CART_KEY);
+        renderizarEstadoSesion();
+        window.location.href = href;
+      }
+    });
+  });
+
   if (inputBusquedaAside) {
     inputBusquedaAside.addEventListener("input", (e) => {
+      paginaActual = 1;
       const texto = e.target.value;
       renderizarResultadosAside(texto);
       renderizarProductos(filtrarProductos(texto), false);
     });
   }
 
-  // Checkboxes de filtros
-  const checkboxesFiltro = document.querySelectorAll('.filtro-check');
-  checkboxesFiltro.forEach(chk => {
-    chk.addEventListener('change', () => {
+  document.querySelectorAll(".filtro-check").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      paginaActual = 1;
       const chipAsociado = document.querySelector(`.chip[data-filtro="${chk.value}"]`);
       if (chipAsociado) {
-        chipAsociado.classList.toggle('activo', chk.checked);
+        chipAsociado.classList.toggle("activo", chk.checked);
       }
       renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
     });
   });
 
-  // Chips de palabras clave
-  const chips = document.querySelectorAll('.chip[data-filtro]');
-  chips.forEach(chip => {
-    chip.addEventListener('click', () => {
+  document.querySelectorAll(".chip[data-filtro]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      paginaActual = 1;
       const filtro = chip.dataset.filtro;
       const checkboxAsociado = document.querySelector(`.filtro-check[value="${filtro}"]`);
-      
       if (checkboxAsociado) {
         checkboxAsociado.checked = !checkboxAsociado.checked;
-        chip.classList.toggle('activo', checkboxAsociado.checked);
+        chip.classList.toggle("activo", checkboxAsociado.checked);
         renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
       }
     });
   });
 
-  // --- LISTENERS DE ORDENAMIENTO Y SLIDER ---
-
-  // Botones de ordenamiento superior
-  botonesOrden.forEach(btn => {
+  botonesOrden.forEach((btn) => {
     btn.addEventListener("click", () => {
-      botonesOrden.forEach(b => b.classList.remove("on"));
+      paginaActual = 1;
+      botonesOrden.forEach((b) => b.classList.remove("on"));
       btn.classList.add("on");
-
       ordenActual = btn.dataset.orden;
       renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
       renderizarResultadosAside(inputBusquedaAside?.value || "");
     });
   });
 
-  // Slider de precios
   if (sliderPrecio) {
     sliderPrecio.addEventListener("input", (e) => {
+      paginaActual = 1;
       precioMaximo = Number(e.target.value);
-      
       if (precioRangoTexto) {
         precioRangoTexto.textContent = `$0 - $${formatearCOP(precioMaximo)}`;
       }
-
       renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
       renderizarResultadosAside(inputBusquedaAside?.value || "");
     });
   }
 
   function limpiarBusqueda() {
+    paginaActual = 1;
     if (inputBusquedaAside) {
       inputBusquedaAside.value = "";
       inputBusquedaAside.focus();
@@ -516,14 +667,30 @@ document.addEventListener("DOMContentLoaded", () => {
     inputBusquedaAside?.focus();
   });
 
-  // Inicialización
+  window.addEventListener("storage", (e) => {
+    if (e.key === PRODUCTS_KEY) {
+      sincronizarCatalogoDesdeAdmin();
+    }
+    if (e.key === SESSION_KEY || e.key === CART_KEY) {
+      renderizarEstadoSesion();
+      renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+      actualizarResumenHeader();
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    sincronizarCatalogoDesdeAdmin();
+    renderizarEstadoSesion();
+    actualizarResumenHeader();
+  });
+
   renderizarEstadoSesion();
-  renderizarProductos(PRODUCTOS_INICIALES, true);
+  renderizarProductos(catalogoActual, true);
   renderizarResultadosAside("");
   actualizarResumenHeader();
 });
 
-//modal trigger
+// modal trigger
 (() => {
   const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
@@ -663,8 +830,7 @@ document.addEventListener("DOMContentLoaded", () => {
     overlay.innerHTML = `
       <div class="perfil-modal">
         <button type="button" class="perfil-modal-close" id="perfil-cerrar" aria-label="Cerrar perfil">X</button>
-
-        <img src="assets/logo.png" alt="Logo AgriMarket" class="perfil-logo">
+        <img src="assets/logo.png" alt="Logo AgriMarket" class="perfil-logo" style="width:48px;height:48px;border-radius:50%;">
         <p class="perfil-subtitulo">Cuenta Agrimarket</p>
         <h2 class="perfil-titulo">Mi Perfil</h2>
 
