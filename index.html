@@ -17,7 +17,6 @@
       <div class="carrito">
         <span>5</span>
         <a href="carrito.html"><svg viewBox="0 0 48 48" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h6l5 21h22l5-15H12"/><circle cx="17" cy="40" r="2.5" fill="#222"/><circle cx="33" cy="40" r="2.5" fill="#222"/></svg></a>
-        
       </div>
       <button class="btn-login"><a href="login.html">Iniciar Sesión</a></button>
       <div class="sesion-usuario" id="sesion-usuario" style="display: none;"></div>
@@ -40,28 +39,42 @@
 
     <aside class="filtros">
       <h4>Palabras clave</h4>
-      <span class="chip">Fresco <i>✕</i></span>
-      <span class="chip">Descuento <i>✕</i></span>
-      <div class="chk d"><span class="box"></span><div>Label<small>Description</small></div></div>
-      <div class="chk d"><span class="box"></span><div>Label<small>Description</small></div></div>
-      <div class="chk d"><span class="box"></span><div>Label<small>Description</small></div></div>
-
+      
+      <div class="chips-container">
+        <span class="chip" data-filtro="fresco">Fresco <i>✕</i></span>
+        <span class="chip" data-filtro="descuento">Descuento <i>✕</i></span>
+      </div>
+      <div class="chk d">
+        <input type="checkbox" class="filtro-check" value="fresco" id="chk-fresco">
+        <label for="chk-fresco"><div>Fresco<small>Description</small></div></label>
+      </div>
+      <div class="chk d">
+        <input type="checkbox" class="filtro-check" value="vegetales" id="chk-vegetales">
+        <label for="chk-vegetales"><div>Vegetales<small>Description</small></div></label>
+      </div>
+      <div class="chk d">
+        <input type="checkbox" class="filtro-check" value="frutas" id="chk-frutas">
+        <label for="chk-frutas"><div>Frutas<small>Description</small></div></label>
+      </div>
       <div class="precio-f">
-        <div class="fila"><span>Precios</span><span>$0-500.000</span></div>
-        <div class="slider"></div>
+        <div class="fila">
+            <span>Precios</span>
+            <span id="precio-rango-texto">$0 - $50.000</span>
+        </div>
+        <input type="range" id="slider-precio" class="slider" min="0" max="50000" step="1000" value="500000">
       </div>
 
       <div class="grupo">
         <h4>Tipo</h4>
-        <div class="chk"><span class="box"></span>Label</div>
-        <div class="chk"><span class="box"></span>Label</div>
-        <div class="chk"><span class="box"></span>Label</div>
+        <div class="chk"><span class="box"></span>Vegetales</div>
+        <div class="chk"><span class="box"></span>Frutas</div>
+        <div class="chk"><span class="box"></span>Tuberculos</div>
       </div>
       <div class="grupo">
         <h4>Size</h4>
-        <div class="chk"><span class="box"></span>Label</div>
-        <div class="chk"><span class="box"></span>Label</div>
-        <div class="chk"><span class="box"></span>Label</div>
+        <div class="chk"><span class="box"></span>Libra</div>
+        <div class="chk"><span class="box"></span>Kilo</div>
+        <div class="chk"><span class="box"></span>Arroba</div>
       </div>
     </aside>
 
@@ -71,17 +84,14 @@
           <svg viewBox="0 0 10 10" fill="none" stroke="#222" stroke-width="1.2"><circle cx="4" cy="4" r="3"/><path d="M6.5 6.5L9 9"/></svg>
         </div>
         <div class="orden">
-          <span class="on">✓ nuevo</span><span class="on">Mayor precio</span><span class="on">Menor precio</span><span class="on">Calificacion</span>
+          <span class="on" data-orden="nuevo">✓ nuevo</span>
+          <span data-orden="mayor">Mayor precio</span>
+          <span data-orden="menor">Menor precio</span>
+          <span data-orden="calificacion">Calificacion</span>
         </div>
       </div>
 
       <div class="grid">
-        <div class="card"><div class="img"><img src="assets\mojarra.png" alt=""></div><p>Mojarra Fresca x libra</p><b>$12.500</b></div>
-        <div class="card"><div class="img"><img src="assets\maiz.jpg" alt=""></div><p>Maiz (grano)</p><b>$3.500</b></div>
-        <div class="card"><div class="img"><img src="assets\maiz2.jpg" alt=""></div><p>Marzorca</p><b>$2.000</b></div>
-        <div class="card"><div class="img"><img src="assets\surtidovegetales.webp" alt=""></div><p>Paq. verduras variadas</p><b>$15.000</b></div>
-        <div class="card"><div class="img"><img src="assets\tomates.jpg" alt=""></div><p>Tomates x Libra</p><b>$2.800</b></div>
-        <div class="card"><div class="img"><img src="assets\cebolla larga.webp" alt=""></div><p>Cebolla larga x libra</p><b>$4.000</b></div>
       </div>
 
       <nav class="pag" aria-label="Paginación">
@@ -92,10 +102,11 @@
     </main>
   </div>
 
-  <footer></footer>
+  <footer>
+    <a href="admin.html">Ir a admin</a>
+  </footer>
   <script src="index.js"></script>
   <script src="perfil-modal.js"></script>
 </div>
-</body>
 </body>
 </html>

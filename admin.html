@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="assets\logo.png" type="image/x-icon">
+    <title>Agrimarket</title>
+</head>
+
+<body>
+    <div class="page">
+
+        <header>
+            <a href="index.html">
+                <div class="logo"><img src="assets\logo.png" alt="" class="logo"></div>
+            </a>
+            <div class="hdr-right">
+                <div class="precio"><sup>$</sup>0<small>/ cop</small></div>
+                <div class="carrito">
+                    <span></span>
+                    <a href="carrito.html"><svg viewBox="0 0 48 48" fill="none" stroke="#222" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 10h6l5 21h22l5-15H12" />
+                            <circle cx="17" cy="40" r="2.5" fill="#222" />
+                            <circle cx="33" cy="40" r="2.5" fill="#222" />
+                        </svg></a>
+                </div>
+                <button class="btn-login"><a href="login.html">Iniciar Sesión</a></button>
+                <div class="sesion-usuario" id="sesion-usuario" style="display: none;"></div>
+                <div class="avatar">
+                    <svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="3">
+                        <circle cx="26" cy="19" r="8" />
+                        <path d="M8 46c0-10 8-15 18-15s18 5 18 15" />
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <div class="body">
+            <div class="toolbar">
+                <button id="btn-exportar-json" type="button">Convertir / Sincronizar JSON</button>
+                <button id="btn-reset-productos" type="button">Restablecer productos iniciales</button>
+                <button id="btn-limpiar-usuarios" type="button">Vaciar usuarios en localStorage</button>
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                    <h2 style="margin: 0;">Productos</h2>
+                    <button type="button" id="btn-nuevo-producto">+ Nuevo producto</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="productos" type="button">Productos</button>
+                <button class="tab-btn" data-tab="usuarios" type="button">Usuarios</button>
+            </div>
+
+            <!-- TABLA Y FORMULARIO DE PRODUCTOS -->
+            <section id="panel-productos" class="panel active">
+                <h2>Productos</h2>
+                <form id="form-producto">
+                    <input type="hidden" id="prod-id" />
+                    <input type="text" id="prod-nombre" placeholder="Nombre" required />
+                    <input type="number" id="prod-precio" placeholder="Precio" step="0.01" required />
+                    <input type="text" id="prod-imagen" placeholder="Ruta/URL imagen (ej. assets/mojarra.png)" />
+                    <input type="text" id="prod-descripcion" placeholder="Descripción" />
+                    <input type="text" id="prod-tags" placeholder="Tags separados por coma (ej. fresco, vegetales)" />
+                    <button type="submit" id="prod-submit">Guardar producto</button>
+                    <button type="button" id="prod-cancelar" style="display:none;">Cancelar</button>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Descripción</th>
+                            <th>Tags</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-productos"></tbody>
+                </table>
+            </section>
+
+            <!-- TABLA Y FORMULARIO DE USUARIOS (DESDE agrimarket_usuarios) -->
+            <section id="panel-usuarios" class="panel">
+                <h2>Usuarios registrados (localStorage)</h2>
+                <form id="form-usuario">
+                    <input type="hidden" id="user-id" />
+                    <input type="text" id="user-nombres" placeholder="Nombre(s)" required />
+                    <input type="text" id="user-apellidos" placeholder="Apellido(s)" required />
+                    <input type="email" id="user-email" placeholder="Correo electrónico" required />
+                    <input type="text" id="user-telefono" placeholder="Teléfono" />
+                    <select id="user-tipo-doc">
+                        <option value="">Tipo documento</option>
+                        <option value="cc">Cédula de Ciudadanía</option>
+                        <option value="ce">Cédula de Extranjería</option>
+                        <option value="nit">NIT</option>
+                    </select>
+                    <input type="text" id="user-num-doc" placeholder="Número documento" />
+                    <input type="text" id="user-direccion" placeholder="Dirección" />
+                    <button type="submit" id="user-submit">Guardar usuario</button>
+                    <button type="button" id="user-cancelar" style="display:none;">Cancelar</button>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Documento</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-usuarios"></tbody>
+                </table>
+            </section>
+
+            <!-- JSON EN LA MISMA PESTAÑA -->
+            <section>
+                <h2>Datos en formato JSON (localStorage)</h2>
+                <pre id="json-output"></pre>
+            </section>
+            <script src="admin.js"></script>
+</body>
+
+</html>

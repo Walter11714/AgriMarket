@@ -62,61 +62,77 @@ document.addEventListener("DOMContentLoaded", () => {
   const contenedorResultadosAside = asideBusqueda?.querySelector(".busqueda-resultados");
   const btnBuscarTop = document.querySelector(".main .search");
 
+  // Elementos para los filtros superiores y laterales
+  const botonesOrden = document.querySelectorAll(".orden span");
+  const sliderPrecio = document.getElementById("slider-precio");
+  const precioRangoTexto = document.getElementById("precio-rango-texto");
+
+  // Estado global para el ordenamiento y precio
+  let ordenActual = "nuevo"; 
+  let precioMaximo = 500000;
+
+  // Productos con sistema de etiquetas (tags) para los filtros
   const PRODUCTOS_INICIALES = [
     {
       id: 1,
       nombre: "Mojarra Fresca x libra",
       precio: 12500,
       imagen: "assets/mojarra.png",
-      descripcion: "Pescado fresco del día. Disponible entero o arreglado, por kilo."
+      descripcion: "Pescado fresco del día. Disponible entero o arreglado, por kilo.",
+      tags: ["fresco"]
     },
     {
       id: 2,
       nombre: "Maiz (grano)",
       precio: 3500,
       imagen: "assets/maiz.jpg",
-      descripcion: "Granos de maíz dulce, ideales para arepas o mazamorra."
+      descripcion: "Granos de maíz dulce, ideales para arepas o mazamorra.",
+      tags: ["vegetales"]
     },
     {
       id: 3,
       nombre: "Marzorca",
       precio: 2000,
       imagen: "assets/maiz2.jpg",
-      descripcion: "Mazorca fresca de cosecha reciente natural del campo."
+      descripcion: "Mazorca fresca de cosecha reciente natural del campo.",
+      tags: ["fresco", "vegetales"]
     },
     {
       id: 4,
       nombre: "Paq. verduras variadas",
       precio: 15000,
       imagen: "assets/surtidovegetales.webp",
-      descripcion: "Variedad de vegetales frescos del campo a tu cocina."
+      descripcion: "Variedad de vegetales frescos del campo a tu cocina.",
+      tags: ["fresco", "vegetales"]
     },
     {
       id: 5,
       nombre: "Tomates x Libra",
       precio: 2800,
       imagen: "assets/tomates.jpg",
-      descripcion: "Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas."
+      descripcion: "Tomate fresco, rojo y firme, perfecto para tus guisos y ensaladas.",
+      tags: ["fresco", "vegetales"]
     },
     {
       id: 6,
       nombre: "Cebolla larga x libra",
       precio: 4000,
       imagen: "assets/cebolla larga.webp",
-      descripcion: "Cebolla larga fresca cosechada en la región."
+      descripcion: "Cebolla larga fresca cosechada en la región.",
+      tags: ["fresco", "vegetales"]
     }
   ];
 
   let catalogoActual = PRODUCTOS_INICIALES.map(normalizarProducto);
 
-  // Adaptador para recibir campos de MySQL / API sin modificar la vista
   function normalizarProducto(raw) {
     return {
       id: raw.id ?? raw.id_producto,
       nombre: raw.nombre ?? raw.titulo ?? "Producto",
       precio: Number(raw.precio ?? raw.precio_cop ?? 0),
       imagen: (raw.imagen ?? raw.imagen_url ?? "assets/logo.png").replace(/\\/g, "/"),
-      descripcion: raw.descripcion ?? ""
+      descripcion: raw.descripcion ?? "",
+      tags: raw.tags ?? []
     };
   }
 
@@ -230,21 +246,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO ---
+  
+  function obtenerFiltrosActivos() {
+    const checkboxes = document.querySelectorAll('.filtro-check:checked');
+    return Array.from(checkboxes).map(chk => chk.value);
+  }
+
   function filtrarProductos(termino) {
     const query = normalizarTexto(termino);
-    if (!query) return catalogoActual;
+    const filtrosActivos = obtenerFiltrosActivos();
 
     return catalogoActual.filter((producto) => {
-      const enNombre = normalizarTexto(producto.nombre).includes(query);
-      const enDescripcion = normalizarTexto(producto.descripcion).includes(query);
-      return enNombre || enDescripcion;
+      // 1. Filtro por texto
+      const coincideTexto = !query || 
+        normalizarTexto(producto.nombre).includes(query) || 
+        normalizarTexto(producto.descripcion).includes(query);
+
+      // 2. Filtro por categorías (tags)
+      const coincideTags = filtrosActivos.length === 0 || 
+        filtrosActivos.some(filtro => producto.tags.includes(filtro));
+
+      // 3. Filtro por precio (Slider)
+      const coincidePrecio = producto.precio <= precioMaximo;
+
+      return coincideTexto && coincideTags && coincidePrecio;
     });
+  }
+
+  // Función para ordenar la lista resultante
+  function aplicarOrdenamiento(lista) {
+    const listaCopia = [...lista];
+    
+    if (ordenActual === "mayor") {
+      return listaCopia.sort((a, b) => b.precio - a.precio);
+    } else if (ordenActual === "menor") {
+      return listaCopia.sort((a, b) => a.precio - b.precio);
+    } else if (ordenActual === "calificacion") {
+        // Como no tenemos calificación en los datos, ordenamos por ID descendente
+        return listaCopia.sort((a, b) => b.id - a.id);
+    }
+    
+    // "nuevo" (por defecto, orden de inserción o ID descendente)
+    return listaCopia; 
   }
 
   function renderizarResultadosAside(termino = "") {
     if (!contenedorResultadosAside) return;
 
-    const coincidencias = filtrarProductos(termino);
+    let coincidencias = filtrarProductos(termino);
+    coincidencias = aplicarOrdenamiento(coincidencias); // Aplicamos el orden también aquí
+
     contenedorResultadosAside.innerHTML = "";
 
     if (coincidencias.length === 0) {
@@ -290,13 +342,22 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderizarProductos(listaProductos, actualizarCatalogo = false) {
     if (!gridProductos) return;
 
-    const normalizados = listaProductos.map(normalizarProducto);
+    let normalizados = listaProductos.map(normalizarProducto);
+    
     if (actualizarCatalogo) {
       catalogoActual = normalizados;
     }
 
+    // Aplicamos el ordenamiento antes de dibujar
+    normalizados = aplicarOrdenamiento(normalizados);
+
     const conectado = estaConectado();
     gridProductos.innerHTML = "";
+
+    if (normalizados.length === 0) {
+        gridProductos.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No hay productos que coincidan con los filtros.</p>`;
+        return;
+    }
 
     normalizados.forEach((producto) => {
       const cantidadInicial = obtenerCantidadProducto(producto.id);
@@ -322,7 +383,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Lista preparada para cuando conectes tu endpoint de MySQL / backend
   async function cargarProductosDesdeAPI(url) {
     try {
       const resp = await fetch(url);
@@ -374,11 +434,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // --- EVENT LISTENERS ---
+  
+  // Buscador
   if (inputBusquedaAside) {
     inputBusquedaAside.addEventListener("input", (e) => {
       const texto = e.target.value;
       renderizarResultadosAside(texto);
       renderizarProductos(filtrarProductos(texto), false);
+    });
+  }
+
+  // Checkboxes de filtros
+  const checkboxesFiltro = document.querySelectorAll('.filtro-check');
+  checkboxesFiltro.forEach(chk => {
+    chk.addEventListener('change', () => {
+      const chipAsociado = document.querySelector(`.chip[data-filtro="${chk.value}"]`);
+      if (chipAsociado) {
+        chipAsociado.classList.toggle('activo', chk.checked);
+      }
+      renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+    });
+  });
+
+  // Chips de palabras clave
+  const chips = document.querySelectorAll('.chip[data-filtro]');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const filtro = chip.dataset.filtro;
+      const checkboxAsociado = document.querySelector(`.filtro-check[value="${filtro}"]`);
+      
+      if (checkboxAsociado) {
+        checkboxAsociado.checked = !checkboxAsociado.checked;
+        chip.classList.toggle('activo', checkboxAsociado.checked);
+        renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+      }
+    });
+  });
+
+  // --- LISTENERS DE ORDENAMIENTO Y SLIDER ---
+
+  // Botones de ordenamiento superior
+  botonesOrden.forEach(btn => {
+    btn.addEventListener("click", () => {
+      botonesOrden.forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+
+      ordenActual = btn.dataset.orden;
+      renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+      renderizarResultadosAside(inputBusquedaAside?.value || "");
+    });
+  });
+
+  // Slider de precios
+  if (sliderPrecio) {
+    sliderPrecio.addEventListener("input", (e) => {
+      precioMaximo = Number(e.target.value);
+      
+      if (precioRangoTexto) {
+        precioRangoTexto.textContent = `$0 - $${formatearCOP(precioMaximo)}`;
+      }
+
+      renderizarProductos(filtrarProductos(inputBusquedaAside?.value || ""), false);
+      renderizarResultadosAside(inputBusquedaAside?.value || "");
     });
   }
 
@@ -398,6 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
     inputBusquedaAside?.focus();
   });
 
+  // Inicialización
   renderizarEstadoSesion();
   renderizarProductos(PRODUCTOS_INICIALES, true);
   renderizarResultadosAside("");
@@ -473,7 +592,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const emailLimpio = datosEditados.email.trim().toLowerCase();
 
-    // Evitar duplicar correo con otro usuario distinto
     const correoEnUsoPorOtro = usuarios.some(
       (u, i) =>
         i !== idx &&
@@ -732,7 +850,6 @@ document.addEventListener("DOMContentLoaded", () => {
     initAvatarTrigger();
   }
 
-  // Expuesto por si deseas abrirlo desde otro script
   window.AgriMarketPerfilModal = {
     abrir: abrirModalPerfil,
     refrescarTriggers: initAvatarTrigger
