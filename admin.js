@@ -98,17 +98,6 @@ function obtenerSesion() {
         return null;
     }
 }
-
-// Desconexión automática al redireccionar al panel de admin
-function desconectarYRedirigirAdmin(destinoHref) {
-    localStorage.removeItem(SESSION_KEY);
-    localStorage.removeItem(CART_KEY);
-    renderizarEstadoSesion();
-    if (destinoHref) {
-        window.location.href = destinoHref;
-    }
-}
-
 const btnLogin = document.querySelector(".btn-login");
 const contenedorSesion = document.getElementById("sesion-usuario");
 

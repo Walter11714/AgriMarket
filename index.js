@@ -1021,3 +1021,22 @@ document.addEventListener("DOMContentLoaded", () => {
     refrescarTriggers: initAvatarTrigger
   };
 })();
+document.getElementById('ir-admin').addEventListener('click', function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const CODIGO_ADMIN = 'admin123'; 
+
+  const confirmar = confirm('⚠️ Estas entrando al panel de administrador.\n\n¿Deseas continuar?');
+  if (!confirmar) return;
+
+  const codigo = prompt('🔑 Ingresa el código único de administrador:');
+  if (codigo === null) return; 
+
+  if (codigo === CODIGO_ADMIN) {
+    localStorage.removeItem('usuario');
+    window.location.href = 'admin.html';
+  } else {
+    alert('❌ Código incorrecto. No se te permitirá el acceso.');
+  }
+});
