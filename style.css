@@ -2058,3 +2058,88 @@ pre,
   overflow-x: auto;
   white-space: pre;
 }
+.carrito {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.carrito a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 10px;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.carrito svg {
+  width: 28px;
+  height: 28px;
+  transition: stroke 0.2s ease;
+}
+
+.carrito span {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.2s ease;
+}
+
+/* Animación al pasar el mouse */
+.carrito:hover a {
+  transform: translateY(-2px) scale(1.08) rotate(-4deg);
+  background-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.carrito:hover svg {
+  stroke: #1b5e20; /* Verde acordes a Agrimarket; cámbialo al color de tu marca */
+}
+
+.carrito:hover span {
+  transform: scale(1.15);
+}
+
+/* Efecto al presionar (click) */
+.carrito:active a {
+  transform: scale(0.96) rotate(0deg);
+}
+/* Evita subrayado y mantiene el enlace ajustado al botón */
+a:has(#ir-tienda) {
+  text-decoration: none;
+  display: inline-block;
+}
+
+#ir-tienda {
+  background-color: #245721; /* Verde oscuro del botón */
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.55); /* Borde suave claro */
+  border-radius: 10px;
+  padding: 6px 18px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease,
+              transform 0.18s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+#ir-tienda:hover {
+  background-color: #2d6b29;
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+#ir-tienda:active {
+  transform: translateY(0) scale(0.98);
+  background-color: #1c4419;
+}
