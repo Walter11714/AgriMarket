@@ -39,7 +39,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderizarEstadoSesion();
 });
-//codigo para el manejo de datos de productos
+
+// Código para el manejo de datos de productos y compra
 document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "agrimarket_usuarios";
   const SESSION_KEY = "agrimarket_sesion_activa";
@@ -50,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const listaCarrito = document.querySelector(".carrito-lista");
   const badgeCarrito = document.querySelector(".carrito span");
   const precioTotalHeader = document.querySelector(".precio");
+  const formPago = document.querySelector(".form-pago");
 
   function formatearCOP(valor) {
     return Number(valor || 0).toLocaleString("es-CO");
@@ -84,7 +86,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function actualizarHeaderCarrito(carrito) {
     const totalProductos = carrito.length;
-    const totalCOP = carrito.reduce((acc, item) => acc + Number(item.precio) * Number(item.cantidad), 0);
+    const totalCOP = carrito.reduce(
+      (acc, item) => acc + Number(item.precio) * Number(item.cantidad),
+      0
+    );
 
     if (badgeCarrito) {
       badgeCarrito.textContent = totalProductos;
@@ -212,6 +217,77 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function obtenerLabelFecha() {
+    if (!formPago) return null;
+    const labels = Array.from(formPago.querySelectorAll(".pago-campo label"));
+    return labels.find((lbl) => lbl.textContent.toLowerCase().includes("fecha")) || null;
+  }
+
+  function esOpcionDomicilio() {
+    if (!formPago) return false;
+    const seleccionada = formPago.querySelector('input[name="entrega"]:checked');
+    if (!seleccionada) return false;
+    const texto = seleccionada.closest("label")
+      ? seleccionada.closest("label").textContent
+      : seleccionada.parentElement.textContent;
+    return texto.toLowerCase().includes("domicilio");
+  }
+
+  function actualizarTextoFecha() {
+    const labelFecha = obtenerLabelFecha();
+    if (!labelFecha) return;
+    labelFecha.textContent = esOpcionDomicilio() ? "Fecha de entrega" : "Fecha de recogida";
+  }
+
+  if (formPago) {
+    const radiosEntrega = formPago.querySelectorAll('input[name="entrega"]');
+    const labelsEntrega = formPago.querySelectorAll(".opcion-entrega label");
+
+    radiosEntrega.forEach((radio) => {
+      radio.addEventListener("change", actualizarTextoFecha);
+      radio.addEventListener("click", () => setTimeout(actualizarTextoFecha, 0));
+    });
+
+    labelsEntrega.forEach((lbl) => {
+      lbl.addEventListener("click", () => setTimeout(actualizarTextoFecha, 0));
+    });
+
+    formPago.addEventListener("reset", () => {
+      setTimeout(actualizarTextoFecha, 0);
+    });
+
+    formPago.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const camposTexto = Array.from(formPago.querySelectorAll('input[type="text"]'));
+      const algunCampoVacio = camposTexto.some((input) => input.value.trim() === "");
+
+      if (algunCampoVacio) {
+        alert("Por favor completa todos los campos antes de pagar.");
+        return;
+      }
+
+      if (obtenerCarrito().length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+      }
+
+      const domicilio = esOpcionDomicilio();
+
+      guardarCarrito([]);
+      renderizarCarrito();
+      formPago.reset();
+      setTimeout(actualizarTextoFecha, 0);
+
+      if (domicilio) {
+        alert("Compra exitosa, tu pedido llegará pronto.");
+      } else {
+        alert("Compra exitosa, tu pedido ya se está alistando.");
+      }
+    });
+  }
+
+  actualizarTextoFecha();
   renderizarEstadoSesion();
   renderizarCarrito();
 });

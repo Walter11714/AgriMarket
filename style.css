@@ -2143,3 +2143,117 @@ a:has(#ir-tienda) {
   transform: translateY(0) scale(0.98);
   background-color: #1c4419;
 }
+.btn-pagar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.modal-overlay.activo {
+  display: flex;
+}
+
+.modal-caja {
+  background: #ffffff;
+  color: #222222;
+  max-width: 420px;
+  width: 100%;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  animation: modalEntrada 0.2s ease-out;
+}
+
+.modal-caja h2 {
+  margin: 0 0 10px;
+  color: #245721;
+  font-size: 1.4rem;
+}
+
+.modal-caja p {
+  margin: 0 0 20px;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+
+.btn-cerrar-modal {
+  background-color: #245721;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cerrar-modal:hover {
+  background-color: #2d6b29;
+}
+
+@keyframes modalEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.opcion-entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.opcion-entrega label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background-color: #ffffff;
+  color: #222222;
+  padding: 12px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 0.98rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.opcion-entrega label:hover {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.opcion-entrega input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #245721;
+  cursor: pointer;
+}
+
+.icono-entrega {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
