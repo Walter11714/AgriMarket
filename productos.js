@@ -71,12 +71,36 @@
       tags: ["natural", "organico", "fresco"]
     },
       {
-      id: 8,
+      id: 9,
       nombre: "Naranja Valencia",
       precio: 5000,
       imagen: "https://www.mercaboy.com/9927-large_default/naranja-valencia-500-gr.jpg",
       descripcion: "Naranja dulce",
       tags: ["natural", "organico", "citricos"]
+    },
+      {
+      id: 10,
+      nombre: "Mandarina",
+      precio: 4000,
+      imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsiICcARPuAVZCCEIXOxUByzLY1Senpv5X9Splp9GF1CRRLLC8cIFu3Wrt&s=10",
+      descripcion: "Mandarina dulce",
+      tags: ["natural", "organico", "citricos"]
+    },
+      {
+      id: 11,
+      nombre: "Aguacate",
+      precio: 6000,
+      imagen: "https://d1tiendas.vtexassets.com/arquivos/ids/200852/aguacate-la-huerta-1und-12002754-01.png.png?v=639179669944270000",
+      descripcion: "Aguacate campesino",
+      tags: ["natural", "organico", "ensalada"]
+    },
+      {
+      id: 12,
+      nombre: "Pepino Cocombro",
+      precio: 2000,
+      imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVhKA2zA8RIqq5GAWJsyzdZHsr8_fdt8wLWHIroIm4aefzltMDfmiXmsuy&s=10",
+      descripcion: "Pepino",
+      tags: ["natural", "organico", "ensalada"]
     }
   ];
 
