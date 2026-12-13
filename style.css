@@ -2257,3 +2257,85 @@ a:has(#ir-tienda) {
   line-height: 1;
   flex-shrink: 0;
 }
+/* Solo formulario de pago del carrito */
+.carrito-pago,
+.carrito-pago .form-pago,
+.carrito-pago .pago-campo,
+.carrito-pago .opcion-entrega,
+.carrito-pago .opcion-entrega label {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.carrito-pago .form-pago {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.carrito-pago .opcion-entrega {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    margin-bottom: 1.4rem;
+    width: 100%;
+}
+
+.carrito-pago .opcion-entrega label {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    padding: .85rem 1rem;
+    border-radius: .8rem;
+    background: #fff;
+    color: #222;
+    white-space: nowrap;
+}
+
+.carrito-pago .opcion-entrega input[type="radio"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.carrito-pago .pago-campo {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 1.2rem;
+}
+
+.carrito-pago .pago-campo label {
+    width: 100%;
+    margin-bottom: .4rem;
+    line-height: 1.25;
+}
+
+.carrito-pago .pago-campo input,
+.carrito-pago .pago-campo select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 3.1rem;
+    padding: 0 .9rem;
+    border: 0;
+    border-radius: .4rem;
+    background: #fff;
+    color: #222;
+}
+
+.carrito-pago .btn-pagar {
+    display: block;
+    width: 80%;
+    min-width: 7rem;
+    max-width: 100%;
+    margin: 1.4rem auto 0;
+    padding: .9rem 1.2rem;
+}
+.carrito-pago #opcion-bolsa-tienda {
+    margin-top: -.4rem;
+}
